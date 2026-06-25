@@ -37,6 +37,7 @@ def add_movie(cursor, conn, name=None, genre=None, year=None, status=None, ratin
                 rating_val = float(rating)
                 if 0 <= rating_val <= 10:
                     rating = rating_val
+                    break
             except ValueError:
                 pass
             print("Please enter a number between 1 and 10")
@@ -75,11 +76,21 @@ def search(cursor, name=None, genre=None):
     if not name and not genre:
         movie_genre = input("\nSearch by \n1. Movie name? \n2. Or genre? \n")
         if movie_genre == "1":
-            name = input("\nWhat movie are you looking for? ")
+            while True:    
+                name = input("\nWhat movie are you looking for? ")
+                if name:
+                    break
+                print("Movie name cannot be empty")
+            break
         elif movie_genre == "2":
-            genre = input("\nWhat genre are you looking for? ")
+            while True:
+                genre = input("\nWhat genre are you looking for? ")
+                if genre:
+                    break
+                print("Genre cannot be empty")
+            break
         else:
-            return
+            print("Please enter 1 or 2")
 
     if name:
         cursor.execute(f"SELECT * FROM movies WHERE name LIKE ?", (f"%{name}%",))
@@ -107,7 +118,11 @@ def search(cursor, name=None, genre=None):
 
 def status_change(cursor, name=None, status=None, conn=None):
     if not name:
-        movie_to_edit = input("\nWhat movie do you want to update the status for? ")
+        while True:
+            movie_to_edit = input("\nWhat movie do you want to update the status for? ")
+            if movie_to_edit:
+                break
+            print("You must input a movie name")
     else:
         movie_to_edit = name
 
@@ -131,9 +146,13 @@ def status_change(cursor, name=None, status=None, conn=None):
         print()
         for row in returned_rows:
             print(f"{row[1]}")
-        exact_name = input(
-            "Please type the title of the movie you want to edit exactly as it appears in the list above: "
-        )
+        while True:
+            exact_name = input(
+                "Please type the title of the movie you want to edit exactly as it appears in the list above: "
+            ).strip()
+            if exact_name:
+                break
+            print("You must enter a movie title")
 
     elif len(returned_rows) > 1 and name:
         # Programmatic mode: require exact name match to avoid ambiguity
@@ -149,7 +168,11 @@ def status_change(cursor, name=None, status=None, conn=None):
         movie_id, exact_name, _ = returned_rows[0]
 
     if not status:
-        update_choice = input("Have you watched this movie? (type 'yes' or 'no')")
+        while True:
+            update_choice = input("Have you watched this movie? (type 'yes' or 'no')")
+            if update_choice:
+                break
+            print("Please type yes or no")
         new_status = "yes" if update_choice.lower() in ["yes", "y"] else "no"
     else:
         new_status = "yes" if status.lower() in ["yes", "y"] else "no"
@@ -171,7 +194,11 @@ def status_change(cursor, name=None, status=None, conn=None):
 def delete_movie(cursor, name=None, conn=None):
     if not name:
         print_table(cursor)
-        select_delete = input("Type the name of the movie to delete: ")
+        while True:
+            select_delete = input("Type the name of the movie to delete: ")
+            if select_delete:
+                break
+            print("Please type the name of a movie")
     else:
         select_delete = name
 
